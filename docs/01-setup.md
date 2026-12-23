@@ -42,8 +42,10 @@ Tell your agent what you decided. It goes in `research/STATUS.md`.
 Use a Claude project. Research takes many sessions, and a project keeps its
 memory, files and instructions between them.
 
-1. At [claude.ai/code](https://claude.ai/code), open **Projects** and create
-   one. Connect GitHub when asked, and add your new repository.
+1. In Claude ([claude.ai](https://claude.ai) or the app), open **Projects** and
+   choose **New project**. If you see a **Project coordinator** switch, leave it
+   on: it lets Claude work in the repository. Connect GitHub when asked, and add
+   your new repository.
 2. In **Project settings → General → Project instructions**, paste the text
    below.
 3. Upload what you already have: a GEDCOM export, scans, photos, notes from
@@ -60,7 +62,8 @@ Ask me before merging, because main goes live.
 
 You don't need to upload the guides: every session reads the repository.
 
-Projects are in beta and may not be on your account yet. If you don't see them,
+This kind of project is in beta. If yours has nowhere to add a repository, look
+for **Projects** at [claude.ai/code](https://claude.ai/code), or
 [join the waitlist](https://claude.com/form/projects).
 
 ### Give Claude your browser (You)
