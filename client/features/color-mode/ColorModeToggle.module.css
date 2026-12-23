@@ -1,0 +1,123 @@
+/* Ported from the author's own site (src/features/color-mode/). */
+
+.ColorModeToggleContainer {
+  border-radius: var(--radius-full);
+  --duration: 0s;
+  /* Its own layer in the page's colour-mode cross-fade, which global.css
+     leaves unfaded: otherwise the old page's snapshot fades out over the
+     button and hides the flip. */
+  view-transition-name: color-mode-toggle;
+}
+
+.loaded {
+  --duration: 0.3s;
+}
+
+.ColorModeToggle {
+  color: var(--color-text);
+}
+
+.ColorModeToggle circle {
+  stroke: var(--color-text);
+  transition: stroke calc(var(--duration) / 2) var(--ease-out);
+}
+
+.RightSideBG {
+  fill: var(--color-text);
+  transition: fill calc(var(--duration) / 2) var(--ease-out);
+
+  transform-origin: center;
+  transform: scale(1.1);
+}
+
+/* The coin's face, seen only while it turns (at rest it is edge-on). A grey
+   of its own, as on the author's own site: in the page's colour it would vanish
+   against the page, and the flip would read as a flicker, not a turn. */
+.LeftSide,
+.RightSide {
+  fill: #ddd;
+
+  transform-origin: center;
+  animation-fill-mode: forwards;
+  animation-timing-function: ease-out;
+  animation-duration: var(--duration);
+}
+
+.LeftSide {
+  animation-name: rotateLeft;
+  animation-direction: normal;
+}
+
+.RightSide {
+  animation-name: rotateRight;
+  animation-direction: normal;
+}
+
+.dark .LeftSide {
+  animation-name: rotateLeftDark;
+}
+
+.dark .RightSide {
+  animation-name: rotateRightDark;
+}
+
+/* No flip for people who asked their OS for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  .loaded {
+    --duration: 0s;
+  }
+}
+
+@keyframes rotateLeftDark {
+  0% {
+    transform: rotateY(180deg);
+  }
+  50% {
+    transform: rotateY(180deg);
+  }
+  100% {
+    transform: rotateY(90deg);
+  }
+}
+
+@keyframes rotateLeft {
+  0% {
+    transform: rotateY(90deg);
+  }
+  50% {
+    transform: rotateY(180deg);
+  }
+  99% {
+    transform: rotateY(180deg);
+  }
+  100% {
+    transform: rotateY(90deg);
+  }
+}
+
+@keyframes rotateRightDark {
+  0% {
+    transform: rotateY(90deg);
+  }
+  80% {
+    transform: rotateY(0deg);
+  }
+  99% {
+    transform: rotateY(0deg);
+  }
+  100% {
+    transform: rotateY(90deg);
+  }
+}
+
+@keyframes rotateRight {
+  0% {
+    transform: rotateY(0deg);
+  }
+  50% {
+    transform: rotateY(0deg);
+  }
+  100% {
+    transform: rotateY(90deg);
+  }
+}

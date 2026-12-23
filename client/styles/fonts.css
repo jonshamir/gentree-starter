@@ -1,0 +1,37 @@
+/*
+  The two typefaces, served from client/public/fonts/. Both are under the SIL
+  Open Font License (see client/public/fonts/LICENSES.md), so they can be
+  published with the site.
+
+  Heebo draws Hebrew only: its unicode-range stops at the Hebrew blocks, the
+  RLM/LRM marks and the shekel sign. Everything else (Latin, digits,
+  punctuation) falls through to Prepbook Quattro, the next name in --font-body.
+  So a mixed line like "מאיה (Maya)" uses both, per glyph.
+
+  Both are variable fonts. Prepbook's weight axis runs 440-700; lighter
+  requests are clamped to 440.
+*/
+
+@font-face {
+  font-family: "Heebo";
+  src: url("/fonts/HeeboHebrewV.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0590-05FF, U+FB1D-FB4F, U+200E-200F, U+20AA;
+}
+
+@font-face {
+  font-family: "Prepbook Quattro";
+  src: url("/fonts/PrepbookQuattroV.woff2") format("woff2");
+  font-weight: 440 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Prepbook Quattro";
+  src: url("/fonts/PrepbookQuattroV-Italic.woff2") format("woff2");
+  font-weight: 440 700;
+  font-style: italic;
+  font-display: swap;
+}

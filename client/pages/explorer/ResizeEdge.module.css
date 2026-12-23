@@ -1,0 +1,54 @@
+/*
+  A strip on a boundary that drags to resize. Invisible, but it takes the
+  pointer from what is under it; a line shows in its middle on hover, and
+  in the accent while in use. The parent places it (ResizeEdge's className).
+*/
+
+.edge {
+  position: absolute;
+  z-index: 2;
+  touch-action: none;
+}
+
+.edge[data-axis="x"] {
+  inline-size: var(--space-3);
+  cursor: col-resize;
+}
+
+.edge[data-axis="y"] {
+  block-size: var(--space-3);
+  cursor: row-resize;
+}
+
+.edge::after {
+  content: "";
+  position: absolute;
+  border-radius: var(--radius-full);
+  background-color: transparent;
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.edge[data-axis="x"]::after {
+  inset-block: var(--space-3);
+  left: calc(50% - 1px);
+  inline-size: 2px;
+}
+
+.edge[data-axis="y"]::after {
+  inset-inline: var(--space-3);
+  top: calc(50% - 1px);
+  block-size: 2px;
+}
+
+.edge:hover::after {
+  background-color: var(--color-fill-strong);
+}
+
+.edge[data-dragging]::after,
+.edge:focus-visible::after {
+  background-color: var(--color-accent);
+}
+
+.edge:focus-visible {
+  outline: none;
+}

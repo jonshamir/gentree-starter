@@ -1,0 +1,182 @@
+/* Search in the explorer's bar: the glass, the field it opens into, and the
+   list of people under it. */
+
+/* In full ink, like the language and colour-mode buttons beside it. Two
+   classes, to outrank the icon button's own muted grey. */
+.glass.glass {
+  color: var(--color-text);
+}
+
+/* A pill that grows out of the glass, towards the start of the bar. */
+.field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  inline-size: min(16rem, 50vw);
+  block-size: 2rem;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface);
+  color: var(--color-text-muted);
+  cursor: text;
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .field {
+    animation: grow var(--duration-base) var(--ease-out);
+  }
+}
+
+@keyframes grow {
+  from {
+    inline-size: 2rem;
+  }
+}
+
+.field:hover {
+  border-color: var(--color-border-strong);
+}
+
+.field:focus-within {
+  outline: var(--focus-ring-width) solid var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.icon {
+  position: absolute;
+  inset-inline-start: var(--space-3);
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.input {
+  flex: 1;
+  min-inline-size: 0;
+  block-size: 100%;
+  /* Clear of the magnifying glass, whichever side the text starts on. */
+  padding-inline: calc(var(--space-3) + 16px + var(--space-2)) var(--space-3);
+  border: none;
+  background: none;
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+}
+
+/* The glass sits on the left in the LTR bar; Hebrew text runs from the
+   right, so its padding mirrors to keep clear of the glass. */
+.input:dir(rtl) {
+  padding-inline: var(--space-3) calc(var(--space-3) + 16px + var(--space-2));
+}
+
+/* iOS zooms the page in on a field whose text is under 16px: on touch
+   screens the text is 16px, so it doesn't. */
+@media (pointer: coarse) {
+  .input {
+    font-size: max(16px, var(--text-base));
+  }
+}
+
+.input:focus {
+  outline: none;
+}
+
+.input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.positioner {
+  z-index: var(--z-dropdown);
+}
+
+.popup {
+  inline-size: max(var(--anchor-width), 16rem);
+  max-inline-size: calc(100vw - 2 * var(--space-3));
+  max-block-size: min(24rem, var(--available-height));
+  overflow-y: auto;
+  padding: var(--space-1);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-lg);
+  transition:
+    opacity var(--duration-fast) var(--ease-out),
+    scale var(--duration-fast) var(--ease-out);
+}
+
+.popup[data-starting-style],
+.popup[data-ending-style] {
+  opacity: 0;
+  scale: 0.98;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  cursor: pointer;
+  user-select: none;
+}
+
+.item[data-highlighted] {
+  background-color: var(--color-surface-hover);
+}
+
+/* Square, like the portraits on the tree's cards. */
+.photo {
+  flex: none;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+
+/* No portrait: a quiet tile with an outline of a person, as on the cards. */
+.noPhoto {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background-color: var(--color-fill-subtle);
+  color: var(--color-line);
+}
+
+.noPhoto svg {
+  inline-size: 55%;
+  block-size: 55%;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  line-height: 1.3;
+}
+
+.name,
+.detail {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.name {
+  font-size: var(--text-sm);
+}
+
+.detail {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.empty {
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.empty:empty {
+  display: none;
+}

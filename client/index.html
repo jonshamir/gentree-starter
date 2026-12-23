@@ -1,0 +1,73 @@
+<!doctype html>
+<!--
+  lang and dir set the language and text direction for the whole app. The app
+  is Hebrew-first; the explorer's he/en toggle changes both at runtime.
+  (client/lib/config.ts keeps a matching copy for the components that need it.)
+-->
+<html lang="he" dir="rtl">
+  <head>
+    <!-- Must sit in the first 1024 bytes, so it goes before the script. -->
+    <meta charset="UTF-8" />
+    <!--
+      Light or dark, decided before anything is drawn so a dark page never
+      flashes light. Ported as it is from the author's own site: a saved choice wins,
+      then the system setting. client/features/color-mode/ takes over after.
+    -->
+    <script>
+      (function () {
+        function getInitialColorMode() {
+          const persistedColorMode = window.localStorage.getItem("color-mode");
+          const hasPersistedPreference = typeof persistedColorMode === "string";
+
+          if (hasPersistedPreference) {
+            return persistedColorMode;
+          }
+
+          const mql = window.matchMedia("(prefers-color-scheme: dark)");
+          const hasMediaQueryPreference = typeof mql.matches === "boolean";
+
+          if (hasMediaQueryPreference) {
+            return mql.matches ? "dark" : "light";
+          }
+
+          return "light";
+        }
+
+        const colorMode = getInitialColorMode();
+
+        if (colorMode === "dark") {
+          document.documentElement.classList.add("dark");
+        }
+      })();
+    </script>
+    <!-- viewport-fit=cover: the page runs under a notch and the home
+         indicator; the explorer pads itself with the safe-area insets. -->
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <title>עץ המשפחה</title>
+    <!-- Anyone with the link can visit, but search engines should not list
+         it. client/public/robots.txt says the same to crawlers. -->
+    <meta name="robots" content="noindex, nofollow" />
+
+    <!-- Icons. The files are in client/public/ - replace them with your own. -->
+    <link rel="icon" href="/icons/favicon.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/icon-180.png" />
+    <link rel="manifest" href="/manifest.json" />
+
+    <!-- The Latin face, needed on every page. Hebrew loads on first use. -->
+    <link
+      rel="preload"
+      href="/fonts/PrepbookQuattroV.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+  </head>
+  <body>
+    <!-- React draws the whole app inside this one empty div. -->
+    <div id="root"></div>
+    <script type="module" src="/main.tsx"></script>
+  </body>
+</html>

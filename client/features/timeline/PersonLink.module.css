@@ -1,0 +1,95 @@
+/* A person's name as a link, and the card that hovering it shows. */
+
+.link {
+  /* Above a row's stretched toggle, so the name stays clickable. */
+  position: relative;
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--color-line);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+  transition: text-decoration-color var(--duration-fast) var(--ease-out);
+}
+
+.link:hover,
+.link[data-popup-open] {
+  text-decoration-color: currentColor;
+}
+
+.link:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+.positioner {
+  z-index: var(--z-dropdown);
+}
+
+.card {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  max-inline-size: 18rem;
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  box-shadow: var(--shadow-lg);
+  transition:
+    opacity var(--duration-fast) var(--ease-out),
+    scale var(--duration-fast) var(--ease-out);
+}
+
+.card[data-starting-style],
+.card[data-ending-style] {
+  opacity: 0;
+  scale: 0.97;
+}
+
+.portrait {
+  flex: none;
+  inline-size: 48px;
+  block-size: 60px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+
+.noPortrait {
+  display: grid;
+  place-items: center;
+  background-color: var(--color-fill-subtle);
+  color: var(--color-line);
+}
+
+.noPortrait svg {
+  inline-size: 50%;
+  block-size: 50%;
+}
+
+.card b {
+  font-weight: 600;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .link,
+  .card {
+    transition-duration: 1ms;
+  }
+}

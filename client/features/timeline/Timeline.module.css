@@ -1,0 +1,399 @@
+/*
+  The timeline: a header about the person, then their events on a line from
+  birth to death. It scrolls inside its panel (or the phone sheet).
+
+  One size and one color throughout: hierarchy comes from bold (years, the
+  person's own events), italic (uncertain, labels) and underline (people).
+*/
+
+.timeline {
+  display: flex;
+  flex-direction: column;
+  font-size: var(--text-sm);
+}
+
+/*
+  Bold at a set weight: the body is 300, and the browser's own "bolder" only
+  takes that to 400, which looks plain in these fonts. 600, not 700: Latin
+  (Prepbook Quattro, variable) draws at 600 to match the weight of Hebrew
+  bold (Heebo, also variable).
+*/
+.timeline b {
+  font-weight: 600;
+}
+
+.hint {
+  margin-block: var(--space-2);
+}
+
+/* Nobody selected: a quiet line in the middle of the panel, under an icon
+   in the lines' grey. */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-block-size: 100%;
+  padding: var(--space-6) var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.empty svg {
+  color: var(--color-line-strong);
+}
+
+.empty p {
+  max-inline-size: 22rem;
+}
+
+/* === THE HEADER: WHO THIS IS ============================================== */
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-block: var(--space-1) var(--space-3);
+  border-block-end: var(--border-width) solid var(--color-border);
+  margin-block-end: var(--space-1);
+}
+
+.headerTop {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.portrait {
+  flex: none;
+  inline-size: 72px;
+  block-size: 88px;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+}
+
+.noPortrait {
+  display: grid;
+  place-items: center;
+  background-color: var(--color-fill-subtle);
+  color: var(--color-line);
+}
+
+.noPortrait svg {
+  inline-size: 50%;
+  block-size: 50%;
+}
+
+.headerText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-inline-size: 0;
+  padding-block-start: var(--space-1);
+}
+
+/* "Re-centre the tree here": the tree card's green button, at the header's
+   far corner. */
+.recenter {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 28px;
+  block-size: 28px;
+  padding: 0;
+  margin-inline-start: auto;
+  border: none;
+  border-radius: var(--radius-full);
+  background-color: var(--color-accent);
+  color: var(--color-text-on-accent);
+  cursor: pointer;
+}
+
+.recenter:hover {
+  background-color: var(--color-accent-hover);
+}
+
+.recenter:active {
+  background-color: var(--color-accent-active);
+}
+
+.recenter:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-accent);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* One size throughout: the name is bold, the rest plain. */
+.name {
+  font-size: inherit;
+  font-weight: 600;
+}
+
+.otherName,
+.headerMeta {
+  line-height: 1.5;
+}
+
+/* Close family: a bold label, then the names as links. */
+.kin {
+  line-height: 1.5;
+}
+
+/* Photos and documents: a row of thumbnails that scrolls sideways. */
+.strip {
+  display: flex;
+  gap: var(--space-1);
+  overflow-x: auto;
+  padding: 0 0 var(--space-1);
+  list-style: none;
+}
+
+.thumb {
+  display: block;
+  inline-size: 56px;
+  block-size: 56px;
+  padding: 0;
+  overflow: hidden;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface);
+  cursor: zoom-in;
+}
+
+.thumb img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.thumb:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+/* The lightbox: a dialog, but in the timeline's one size, its title bold
+   like the timeline's (see .timeline b), not the dialog's large heading. */
+.lightbox {
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.lightbox h2 {
+  font-size: inherit;
+  font-weight: 600;
+  line-height: inherit;
+}
+
+.viewer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.viewer img {
+  max-inline-size: 100%;
+  max-block-size: 70dvh;
+  margin-inline: auto;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  object-fit: contain;
+}
+
+/* === THE LIST ============================================================= */
+
+.list {
+  --icon-column: 1.25rem;
+  /* Where the line runs: the middle of the icon column. */
+  --line-at: calc(var(--space-2) + var(--icon-column) / 2 - 0.5px);
+  /* The icon's box: one line of text, below the head's top padding. */
+  --icon-top: var(--space-1);
+  --icon-size: 1.4em;
+  /* Space between the line's ends and the icon. */
+  --line-gap: 3px;
+
+  list-style: none;
+  padding: 0;
+}
+
+.list + .undated {
+  margin-block-start: var(--space-4);
+}
+
+.undated {
+  padding-inline: var(--space-2);
+}
+
+.row {
+  position: relative;
+  border-radius: var(--radius-md);
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.row:hover,
+.row[data-hot] {
+  background-color: var(--color-fill-subtle);
+}
+
+/* === THE LINE ============================================================= */
+
+/* Each row draws its own piece: ::before above the icon, ::after below. */
+.row::before,
+.row::after {
+  position: absolute;
+  inset-inline-start: var(--line-at);
+  inline-size: 0;
+  pointer-events: none;
+}
+
+.row::before {
+  inset-block: 0 auto;
+  block-size: calc(var(--icon-top) - var(--line-gap));
+}
+
+.row::after {
+  inset-block: calc(var(--icon-top) + var(--icon-size) + var(--line-gap)) 0;
+}
+
+.row[data-above="solid"]::before,
+.row[data-below="solid"]::after {
+  content: "";
+  border-inline-start: 1px solid var(--color-line);
+}
+
+/* Before birth or after death: a dotted stub. */
+.row[data-above="dotted"]::before,
+.row[data-below="dotted"]::after {
+  content: "";
+  border-inline-start: 1px dotted var(--color-line-strong);
+}
+
+/* No death recorded: the line fades out past the last row. */
+.row[data-below="fade"]::after {
+  content: "";
+  inset-block-end: calc(var(--space-6) * -1);
+  inline-size: 1px;
+  background: linear-gradient(var(--color-line), transparent);
+}
+
+.list:has(.row:last-child[data-below="fade"]) {
+  padding-block-end: var(--space-6);
+}
+
+/* === A ROW ================================================================ */
+
+/* The icon on the line, the text, and any scans at the end. */
+.rowHead {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--icon-column) minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: var(--space-2);
+  padding: var(--icon-top) var(--space-2) var(--space-3);
+}
+
+.icon,
+.toggle {
+  display: grid;
+  place-items: center;
+  inline-size: var(--icon-column);
+  block-size: var(--icon-size);
+  color: var(--color-text);
+}
+
+.toggle {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Stretched over the whole head, so a click anywhere opens the row. */
+.toggle::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-md);
+}
+
+.toggle:focus-visible {
+  outline: none;
+}
+
+.toggle:focus-visible::after {
+  outline: var(--focus-ring-width) solid var(--color-accent);
+  outline-offset: calc(var(--focus-ring-width) * -1);
+}
+
+.row[data-hot] .icon,
+.row[data-hot] .toggle {
+  color: var(--color-accent);
+}
+
+.rowText {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  line-height: 1.4;
+}
+
+.sep {
+  padding-inline: 0.35em;
+}
+
+/* Above the stretched toggle: a tile opens the scan only. */
+.rowMedia {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: var(--space-1);
+}
+
+.rowThumb {
+  inline-size: 32px;
+  block-size: 32px;
+}
+
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-block: 0 var(--space-2);
+  padding-inline: calc(var(--space-2) + var(--icon-column) + var(--space-2)) var(--space-2);
+  line-height: 1.6;
+}
+
+/* Out of the global paragraph margins: the column's gap spaces them. */
+.detail p {
+  margin: 0;
+}
+
+.aside span + span::before {
+  content: " · ";
+}
+
+.notes summary {
+  cursor: pointer;
+}
+
+.notes p {
+  margin-block-start: var(--space-1);
+}
+
+.srOnly {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row {
+    transition: none;
+  }
+}

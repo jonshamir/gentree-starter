@@ -1,0 +1,160 @@
+/*
+  DESIGN TOKENS
+  =============
+  This is THE file to edit to change how the app looks.
+
+  Every component reads its colours, spacing and type from the variables
+  below and from nothing else. There are no hard-coded colours anywhere in
+  client/components/ - that is a rule, not a coincidence. So changing a value
+  here changes it everywhere, consistently.
+
+  Start with the eight colours at the top. Everything under them - hover
+  shades, disabled text, the dim layer behind a dialog - is worked out from
+  those eight by the browser, with color-mix(). Change --color-accent and the
+  buttons, links, focus rings and switches all move with it.
+
+  The palette is Prepbook's: paper and ink. Dark mode (the `dark` class on
+  <html>, set by the script in client/index.html) swaps the page, surface and
+  ink at the bottom of this file, and everything derived follows.
+*/
+
+:root {
+  /* Tell the browser which theme we are in, so its own form controls and
+     scrollbars match. The `dark` block below flips it. */
+  color-scheme: light;
+
+  /* === COLOUR - the eight you change ==================================== */
+
+  --color-bg: rgb(237 231 229); /* the page behind everything: paper */
+  --color-surface: rgb(240 238 237); /* cards, panels, menus - ON the page */
+  --color-text: rgb(52 59 75); /* the ink. Fills and borders mix from it */
+  --color-text-muted: color-mix(in srgb, var(--color-text) 60%, var(--color-bg)); /* captions */
+  --color-border: color-mix(in srgb, var(--color-text) 10%, transparent); /* use sparingly */
+  --color-accent: #8baa4a; /* selection, the path to the root, focus rings */
+  --color-danger: #b92e2e; /* destructive actions and error messages */
+  --color-success: #60893f; /* confirmations */
+
+  /* === COLOUR - worked out from the eight above ========================= */
+  /*
+    color-mix() blends two colours. Fills are the ink at low strength over
+    whatever is underneath, so they work on the page and on a surface, in
+    light and in dark. Prefer a fill to a line.
+    You should not need to touch anything below.
+  */
+
+  --color-fill-subtle: color-mix(in srgb, var(--color-text) 5%, transparent);
+  --color-fill: color-mix(in srgb, var(--color-text) 10%, transparent);
+  --color-fill-strong: color-mix(in srgb, var(--color-text) 20%, transparent);
+
+  --color-surface-hover: color-mix(in oklab, var(--color-surface), var(--color-text) 6%);
+  --color-surface-active: color-mix(in oklab, var(--color-surface), var(--color-text) 12%);
+
+  --color-border-strong: color-mix(in srgb, var(--color-text) 22%, transparent);
+
+  /* The tree's lines and the rings on them: two quiet greys. Mixed into the
+     page, not see-through, so lines that cross don't darken. */
+  --color-line: color-mix(in oklab, var(--color-text) 26%, var(--color-bg));
+  --color-line-strong: color-mix(in oklab, var(--color-text) 42%, var(--color-bg));
+  /* Faded: what sits outside the line of the card under the pointer. */
+  --color-line-faint: color-mix(in oklab, var(--color-text) 12%, var(--color-bg));
+
+  --color-text-disabled: color-mix(in oklab, var(--color-text) 38%, var(--color-bg));
+  /* Dark ink on olive: white on #8baa4a fails contrast. Fixed in both modes. */
+  --color-text-on-accent: rgb(28 26 25);
+  /* White does pass on the red. */
+  --color-text-on-danger: white;
+
+  --color-accent-hover: color-mix(in srgb, var(--color-accent) 86%, white);
+  --color-accent-active: color-mix(in oklab, var(--color-accent), #000 10%);
+
+  /* A tint of the accent: the path to the root, on the tree. */
+  --color-accent-subtle: color-mix(in oklab, var(--color-accent), var(--color-surface) 78%);
+
+  --color-danger-hover: color-mix(in oklab, var(--color-danger), #000 18%);
+  --color-danger-subtle: color-mix(in oklab, var(--color-danger), var(--color-surface) 92%);
+
+  --color-success-subtle: color-mix(in oklab, var(--color-success), var(--color-surface) 92%);
+
+  /* The dim layer behind a dialog. */
+  --color-overlay: color-mix(in srgb, var(--color-text) 45%, transparent);
+
+  /* === SPACE ============================================================ */
+  /* A scale, not arbitrary numbers. Pick the nearest step. */
+  --space-1: 0.25rem; /* 4px  */
+  --space-2: 0.5rem; /*  8px  */
+  --space-3: 0.75rem; /* 12px */
+  --space-4: 1rem; /*    16px */
+  --space-6: 1.5rem; /*  24px */
+  --space-8: 2rem; /*    32px */
+
+  /* === SHAPE ============================================================ */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-full: 9999px;
+
+  --border-width: 1px;
+
+  /* The ring drawn around whatever the keyboard is focused on. Never remove
+     it - it is how keyboard and screen-reader users know where they are. */
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+
+  /* === TYPE ============================================================= */
+  /*
+    The fallbacks matter more than the first name. If the web font fails to
+    load - a slow network, a blocked CDN - these are what actually draw
+    Hebrew and Arabic. Do not remove them.
+  */
+  /*
+    Heebo draws the Hebrew and Prepbook Quattro everything else; see
+    client/styles/fonts.css for how the two split a line between them.
+    Headings use the same pair at a heavier weight: there is no third font.
+  */
+  --font-body:
+    "Heebo", "Prepbook Quattro", system-ui, "Noto Sans Hebrew", "Arial Hebrew", sans-serif;
+  --font-titles: var(--font-body);
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 2rem;
+  --text-3xl: 2.5rem;
+
+  /* === ELEVATION ======================================================== */
+  /* One soft, layered shadow, kept for things that float: sheets, popovers,
+     the lightbox. Everything else sits flat on the page. */
+  --shadow-md:
+    0 0 1px 1px rgb(3 7 18 / 0.04), 0 2px 5px rgb(3 7 18 / 0.04), 0 6px 20px rgb(3 7 18 / 0.08);
+  --shadow-lg: var(--shadow-md);
+
+  /* === LAYERS =========================================================== */
+  /* Named so you never have to guess whether 9999 is enough. */
+  --z-dropdown: 100;
+  --z-overlay: 300;
+  --z-modal: 400;
+  --z-toast: 500;
+
+  /* === MOTION =========================================================== */
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --duration-theme: 350ms; /* the cross-fade between light and dark */
+  --ease-out: cubic-bezier(0.19, 1, 0.22, 1);
+
+  /* === LAYOUT =========================================================== */
+  --content-width: 60rem;
+  --content-width-narrow: 34rem;
+}
+
+/* === DARK MODE ============================================================ */
+/* Only the base colours change; everything above is mixed from them. */
+:root.dark {
+  color-scheme: dark;
+  --color-bg: rgb(28 26 25);
+  --color-surface: rgb(43 41 40);
+  --color-text: rgb(243 234 216);
+  --color-overlay: rgb(0 0 0 / 0.7);
+}

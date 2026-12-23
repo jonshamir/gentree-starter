@@ -1,0 +1,234 @@
+/*
+  The map: today's countries in paper and ink, the active people's places
+  as pins, and their moves as lines. The countries scale with the camera;
+  pins, lines and labels are drawn at screen size.
+*/
+
+.map {
+  /* The movement line: a muted olive, under the accent. */
+  --move: color-mix(in oklab, var(--color-accent), var(--color-text) 25%);
+
+  position: relative;
+  flex: 1;
+  min-block-size: 16rem;
+  block-size: 100%;
+  overflow: hidden;
+  overflow: clip;
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg);
+  /* The map, not the page, gets every drag and pinch. */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.land {
+  fill: color-mix(in oklab, var(--color-text) 9%, var(--color-bg));
+}
+
+.borders {
+  fill: none;
+  stroke: var(--color-bg);
+  stroke-width: 0.75;
+  stroke-linejoin: round;
+}
+
+.empty {
+  position: absolute;
+  inset-block-start: var(--space-3);
+  inset-inline: var(--space-3);
+  z-index: 1;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+/* === MOVEMENT LINES ======================================================= */
+
+.lines {
+  pointer-events: none;
+}
+
+.line {
+  fill: none;
+  stroke: var(--move);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.8;
+}
+
+/* === PINS ================================================================= */
+
+.pin {
+  cursor: pointer;
+  outline: none;
+}
+
+.hit {
+  fill: transparent;
+}
+
+.dot {
+  fill: var(--color-text);
+  stroke: var(--color-bg);
+  stroke-width: 1.5;
+  transition:
+    fill var(--duration-fast) var(--ease-out),
+    r var(--duration-fast) var(--ease-out);
+}
+
+/* Only in relatives' events: lighter than the person's own places. */
+.pin[data-relative] .dot {
+  fill: var(--color-text-muted);
+}
+
+/* Known only to the country: a hollow ring, not a point. */
+.pin[data-vague] .dot {
+  fill: var(--color-bg);
+  stroke: var(--color-text-muted);
+  stroke-dasharray: 2 2;
+}
+
+.pin[data-lit] .dot,
+.pin:hover .dot {
+  fill: var(--color-accent);
+}
+
+.pin:focus-visible .dot {
+  stroke: var(--color-accent);
+  stroke-width: var(--focus-ring-width);
+}
+
+.label {
+  fill: var(--color-text);
+  font-size: 11px;
+  /* Not the body's tighter spacing: with any letter-spacing, Safari places
+     SVG text letter by letter and draws Hebrew backwards. */
+  letter-spacing: 0;
+  /* A halo of paper, so labels read over borders and lines. */
+  paint-order: stroke;
+  stroke: var(--color-bg);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.pin[data-lit] .label {
+  font-weight: 500;
+}
+
+/* === CONTROLS AND THE PLACE CARD ========================================== */
+
+/* Like the tree's zoom (Tree.module.css): a card with the bar's buttons,
+   32px, with 20px icons in full ink. */
+.controls {
+  position: absolute;
+  inset-block-start: var(--space-2);
+  inset-inline-end: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-1);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+}
+
+/* Two classes, to outrank the icon button's own muted grey. */
+.controls > button {
+  color: var(--color-text);
+}
+
+.card {
+  position: absolute;
+  inset-inline: var(--space-2);
+  inset-block-end: var(--space-2);
+  max-block-size: 50%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-md);
+  font-size: var(--text-sm);
+}
+
+.cardHead {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-1) var(--space-1) 0 var(--space-3);
+}
+
+.cardHead:dir(rtl) {
+  padding: var(--space-1) var(--space-3) 0 var(--space-1);
+}
+
+.cardTitle {
+  overflow: hidden;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.cardList {
+  overflow-y: auto;
+  padding: 0 var(--space-1) var(--space-1);
+  list-style: none;
+}
+
+.cardPlace {
+  padding: var(--space-1) var(--space-2) 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.cardEvent {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  inline-size: 100%;
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.cardEvent:hover {
+  background-color: var(--color-fill-subtle);
+}
+
+.cardEvent:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-accent);
+  outline-offset: calc(var(--focus-ring-width) * -1);
+}
+
+.cardIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  color: var(--color-text-muted);
+}
+
+.cardDate {
+  margin-inline-start: auto;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot {
+    transition: none;
+  }
+}

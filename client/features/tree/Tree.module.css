@@ -1,0 +1,682 @@
+/*
+  The family tree. The canvas is a viewport onto a world layer that the scene
+  moves with one translation; cards and badges sit in the world at positions
+  the scene writes straight onto them, already multiplied by the camera's
+  scale. Nothing is stretched: cards are drawn at their real screen size,
+  which follows the zoom (--card-w and --card-h on the canvas), while their
+  content steps with the detail level the scene writes there too
+  (data-level, data-zoom, data-badge and --badge).
+
+  The canvas runs left-to-right whatever the language, so screen geometry is
+  never flipped; each card's own text takes its direction from its content.
+  Positions that come from the layout (the marker's side, the world origin)
+  are physical. Everything else is logical.
+*/
+
+/* === THE CANVAS =========================================================== */
+
+/* Fills the explorer's main column; the row of controls floats over it. */
+.tree {
+  position: relative;
+  flex: 1;
+  min-block-size: 0;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  /* Not hidden: a hidden box still scrolls when focus lands on a card off
+     screen, which would shift the world out from under the camera. Hidden
+     stays as the fallback for Safari before 16, which has no clip. */
+  overflow: hidden;
+  overflow: clip;
+  /* The canvas, not the page, gets every drag and pinch. */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  /* A level change, zooming in: new lines and the photo open, a moment
+     after the threshold. */
+  --level-line: var(--duration-fast);
+  --level-delay: calc(var(--duration-base) * 0.3);
+  /* The photo's gap from the card's edge, inside and out. */
+  --photo-inset: 4px;
+}
+
+/* Zooming out: lines close at once, and quicker. */
+.canvas[data-zoom="out"] {
+  --level-line: calc(var(--duration-fast) * 0.8);
+  --level-delay: 0s;
+}
+
+/* The camera's translation goes here, on whole device pixels. Never scaled. */
+.world {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  transform-origin: 0 0;
+}
+
+/* Every card and badge, placed by the scene. Hidden until its first frame. */
+.node {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  opacity: 0;
+  will-change: transform, opacity;
+  /* Each card is laid out on its own: resizing one as the zoom changes never
+     makes the browser recheck its neighbours. */
+  contain: layout style;
+}
+
+.node[data-exiting] {
+  pointer-events: none;
+}
+
+/* A keyboard-focused node, with its marker and re-centre, sits above its
+   neighbours: zoomed out they overhang the card. */
+.node:focus-within {
+  z-index: 1;
+}
+
+/* The same size for every card, following the zoom: written on the canvas. */
+.personNode {
+  inline-size: var(--card-w);
+  block-size: var(--card-h);
+}
+
+/* The photo slot, from level 4: at the start of the card, the text beside
+   it, as tall as the card less its inset. A portrait, or for someone without
+   one a placeholder. The slot opens and closes by the level, as a grid
+   column from 0fr to 1fr, so it animates only then: the photo inside follows
+   the card's size live as the zoom moves. */
+.photoSlot {
+  display: grid;
+  flex: none;
+  grid-template-columns: 0fr;
+  margin-inline-end: 0;
+  margin-inline-start: 0;
+  opacity: 0;
+  transition:
+    grid-template-columns var(--level-line) var(--ease-out) var(--level-delay),
+    margin-inline-end var(--level-line) var(--ease-out) var(--level-delay),
+    margin-inline-start var(--level-line) var(--ease-out) var(--level-delay),
+    opacity var(--level-line) var(--ease-out) var(--level-delay);
+}
+
+.canvas[data-level="4"] .photoSlot {
+  grid-template-columns: 1fr;
+  margin-inline-end: var(--space-2);
+  opacity: 1;
+}
+
+/* Lets the closed column shrink to nothing. */
+.photoClip {
+  min-inline-size: 0;
+  overflow: hidden;
+}
+
+.photo {
+  display: block;
+  transition: opacity var(--duration-fast) var(--ease-out);
+  inline-size: calc(var(--card-h) - 2 * var(--photo-inset));
+  block-size: calc(var(--card-h) - 2 * var(--photo-inset));
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+
+/* No portrait: a quiet tile with an outline of a person, half its size. */
+.noPhoto {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background-color: var(--color-fill-subtle);
+  color: var(--color-line);
+}
+
+.noPhoto svg {
+  inline-size: 55%;
+  block-size: 55%;
+}
+
+/* The canvas is left to right in both languages: in Hebrew the portrait goes
+   to the right, the reading start, and the gap moves to its other side. */
+.canvas[data-locale="he"] .card {
+  flex-direction: row-reverse;
+}
+
+.canvas[data-locale="he"][data-level="4"] .photoSlot {
+  margin-inline-end: 0;
+  margin-inline-start: var(--space-2);
+}
+
+.badgeNode {
+  inline-size: calc(var(--badge) * var(--shrink, 1));
+  block-size: calc(var(--badge) * var(--shrink, 1));
+}
+
+/* A childless marriage: nothing drawn, only the point the lines meet at. */
+.anchorNode {
+  inline-size: 0;
+  block-size: 0;
+}
+
+/* === LINES ================================================================ */
+
+/* A 1px box at the world origin; the lines overflow it. The reset's
+   max-inline-size would squash it to nothing inside the sizeless world,
+   and a zero-size SVG paints nothing. */
+.edges {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: 1px;
+  max-inline-size: none;
+  block-size: 1px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* Paths are in screen px already, so zoomed out the lines stay hairlines. */
+.edge {
+  fill: none;
+  stroke: var(--color-line);
+  stroke-width: 1;
+  transition: stroke var(--duration-fast) var(--ease-out);
+}
+
+/* Outside the line of the card under the pointer, or the one selected. */
+.edge[data-faded] {
+  stroke: var(--color-line-faint);
+}
+
+.edge[data-dashed] {
+  stroke-dasharray: 4 4;
+}
+
+/* === CARDS ================================================================ */
+
+.card {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  inline-size: 100%;
+  block-size: 100%;
+  /* Off screen, the browser skips laying out and painting what's inside, so
+     only the cards in view pay for a zoom. */
+  content-visibility: auto;
+  /* The lines are centred in the box the level gives; no block padding, so
+     the smaller levels still fit their line. */
+  padding: 0 var(--space-2);
+  /* The same grey as the lines that join the cards. */
+  border: var(--border-width) solid var(--color-line);
+  border-radius: calc(var(--radius-md) * var(--shrink, 1));
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    padding-inline-start var(--level-line) var(--ease-out) var(--level-delay),
+    padding-inline-end var(--level-line) var(--ease-out) var(--level-delay);
+}
+
+/* Zoomed out past the first name's size, the padding shrinks with the text
+   (--shrink). It changes every frame then, so it does not transition. */
+.canvas[data-level="1"] .card {
+  padding: 0 calc(var(--space-2) * var(--shrink, 1));
+  transition-property: background-color, border-color, box-shadow, color;
+}
+
+/* With a photo slot, the photo sits as far from the card's side as from its
+   top and bottom: the inset, inside the border. */
+.canvas[data-level="4"] .card {
+  padding-inline-start: calc(var(--photo-inset) - var(--border-width));
+}
+
+/* In Hebrew the photo is on the right. */
+.canvas[data-locale="he"][data-level="4"] .card {
+  padding-inline-start: var(--space-2);
+  padding-inline-end: calc(var(--photo-inset) - var(--border-width));
+}
+
+.card:hover {
+  background-color: var(--color-surface-hover);
+}
+
+.card:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-accent);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* === CARD LINES ========================================================= */
+
+/* Every line is in every card; the level on the canvas says which show.
+   Each is one line, ending in an ellipsis at the end of its text (on the
+   left, for Hebrew); the full name is in the title and the accessible name.
+
+   The first name (level 1) and the full name (from level 2) share one cell
+   and cross-fade in place. The other lines open and close below it. */
+/* The text rows, in a column; with a portrait beside them. */
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  min-inline-size: 0;
+}
+
+.title {
+  display: grid;
+  inline-size: 100%;
+}
+
+.first,
+.name,
+.line {
+  min-block-size: 0;
+  overflow: hidden;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.first,
+.name {
+  grid-area: 1 / 1;
+  font-size: calc(0.75rem * var(--shrink, 1));
+  transition: opacity var(--level-line) var(--ease-out) var(--level-delay);
+}
+
+.name {
+  opacity: 0;
+}
+
+.canvas:not([data-level="1"]) .first {
+  opacity: 0;
+}
+
+.canvas:not([data-level="1"]) .name {
+  opacity: 1;
+}
+
+.canvas[data-level="4"] .name {
+  font-size: 0.8125rem;
+}
+
+/* "Years · place" from level 3. */
+.row {
+  display: grid;
+  grid-template-rows: 0fr;
+  inline-size: 100%;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--level-line) var(--ease-out) var(--level-delay),
+    opacity var(--level-line) var(--ease-out) var(--level-delay);
+}
+
+.canvas:is([data-level="3"], [data-level="4"]) .yearsRow {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.meta {
+  color: var(--color-text-muted);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* "Only the English name is known." Small and out of the way. */
+.enMark {
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.sep {
+  margin-inline: var(--space-1);
+}
+
+.enMark:not(:first-child) {
+  margin-inline-start: var(--space-1);
+}
+
+/* The person the tree is centred on. */
+.focus {
+  border-color: var(--color-line-strong);
+}
+
+.focus :is(.first, .name) {
+  font-weight: 500;
+}
+
+/* Chosen: a ring in the accent. */
+.selected {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 1px var(--color-accent);
+}
+
+/* In the event under the pointer in the timeline or the map. */
+.hovered {
+  border-color: var(--color-accent);
+}
+
+.hovered.dimmed,
+.hovered.dimmed .meta {
+  color: var(--color-text-muted);
+}
+
+/* Drawn here too, but its home is elsewhere in the tree. */
+.ghost {
+  border-style: dashed;
+  border-color: var(--color-line);
+  color: var(--color-text-muted);
+}
+
+/* Outside the selection and its path, or outside the line of the card under
+   the pointer. The fill stays, so lines stay hidden. */
+.dimmed {
+  color: var(--color-text-disabled);
+}
+
+.dimmed:not(.selected) {
+  border-color: var(--color-line-faint);
+}
+
+.dimmed .meta {
+  color: var(--color-text-disabled);
+}
+
+.dimmed .photo {
+  opacity: 0.45;
+}
+
+/* === ON A CARD'S EDGE ===================================================== */
+
+.marker,
+.recenter {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: var(--border-width) solid var(--color-line);
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface);
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.marker:hover,
+.recenter:hover {
+  color: var(--color-text);
+}
+
+.marker:focus-visible,
+.recenter:focus-visible,
+.badge:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-accent);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* Two rings at a corner of the card, straddling it: the top one in the
+   sideways tree (markerSide in orient.ts). Mid-edge would meet the badge of
+   the marriage it opens, 6px off the card. */
+.marker {
+  inline-size: 20px;
+  block-size: 20px;
+  translate: -50% -50%;
+}
+
+.marker[data-side="left"],
+.marker[data-side="top"] {
+  left: 0;
+  top: 0;
+}
+
+.marker[data-side="right"] {
+  left: 100%;
+  top: 0;
+}
+
+.marker[data-side="bottom"] {
+  left: 0;
+  top: 100%;
+}
+
+.marker[aria-expanded="true"] {
+  border-color: var(--color-accent);
+  color: var(--color-text);
+}
+
+/* No room for them at level 1, unless their card has keyboard focus: the
+   Tab order card, marker, re-centre then still works. */
+.canvas[data-level="1"] .node:not(:focus-within) :is(.marker, .recenter) {
+  display: none;
+}
+
+/* "Re-centre here", on the selected card's bottom-right corner: the one
+   corner the marker never takes, in any orientation. */
+.recenter {
+  right: -8px;
+  bottom: -8px;
+  inline-size: 22px;
+  block-size: 22px;
+  border-color: var(--color-accent);
+  background-color: var(--color-accent);
+  color: var(--color-text-on-accent);
+}
+
+.recenter:hover {
+  background-color: var(--color-accent-hover);
+  color: var(--color-text-on-accent);
+}
+
+/* === MARRIAGES ============================================================ */
+
+.badge {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  block-size: 100%;
+  padding: 0;
+  border: var(--border-width) solid var(--color-line);
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface);
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.badge:hover {
+  background-color: var(--color-surface-hover);
+  color: var(--color-text);
+}
+
+.badge[aria-expanded="true"] {
+  color: var(--color-text);
+}
+
+/* Outside the line of the card under the pointer. */
+.node[data-faded] .badge {
+  border-color: var(--color-line-faint);
+  color: var(--color-text-disabled);
+}
+
+/* Compact, zoomed out: a small ring with no number, in the accent when open. */
+.canvas[data-badge="compact"] .badgeText {
+  display: none;
+}
+
+.canvas[data-badge="compact"] .badge[aria-expanded="true"] {
+  border-color: var(--color-accent);
+}
+
+/* === ANCESTORS ============================================================ */
+
+/* A card's ancestors toggle: a marriage badge, straddling the middle of the
+   edge that faces the card's parents. Closed, it always shows; open, only on
+   the card under the pointer, the selected card or the keyboard's. */
+.ancestors {
+  position: absolute;
+  inline-size: var(--badge);
+  block-size: var(--badge);
+  translate: -50% -50%;
+}
+
+.ancestors[data-side="top"] {
+  left: 50%;
+  top: 0;
+}
+
+.ancestors[data-side="bottom"] {
+  left: 50%;
+  top: 100%;
+}
+
+.ancestors[data-side="left"] {
+  left: 0;
+  top: 50%;
+}
+
+.ancestors[data-side="right"] {
+  left: 100%;
+  top: 50%;
+}
+
+.ancestors[aria-expanded="true"] {
+  visibility: hidden;
+}
+
+.node:focus-within .ancestors[aria-expanded="true"],
+.selected ~ .ancestors[aria-expanded="true"] {
+  visibility: visible;
+}
+
+/* Hovering shows it too, only where there is a real hover. On a phone a
+   hover that shows something makes iOS spend the first tap on the hover,
+   and the card needs a second tap to be selected. */
+@media (hover: hover) {
+  .node:hover .ancestors[aria-expanded="true"] {
+    visibility: visible;
+  }
+}
+
+/* === LASSO ================================================================ */
+
+/* Shift+drag on empty canvas. Screen space, over the world; the hook places
+   and shows it. The fill is see-through, so the cards under it still show. */
+.lasso {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: none;
+  border: var(--border-width) solid var(--color-accent);
+  border-radius: var(--radius-sm);
+  background-color: color-mix(in srgb, var(--color-accent-subtle) 55%, transparent);
+  pointer-events: none;
+}
+
+/* === ZOOM ================================================================= */
+
+/* Bottom right in both languages: physical, like the row of controls. A
+   card like the side panel, its buttons the bar's: 32px, with 20px icons in
+   full ink. */
+.controls {
+  position: absolute;
+  right: var(--space-2);
+  bottom: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: var(--space-1);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+}
+
+/* Two classes, to outrank the icon button's own muted grey. */
+.controls > button {
+  color: var(--color-text);
+}
+
+/* A faint line between the buttons and the percentage. */
+.zoomRule {
+  block-size: var(--border-width);
+  margin: var(--space-1);
+  background-color: var(--color-border);
+}
+
+/* The zoom as a percentage, under the buttons. Click for 100%. As wide as
+   the 20px icons above: "100%" is 2.7em in Prepbook Quattro (digits 0.6em,
+   the sign 0.9em), so about 22px at 8px. */
+.controls > .zoomLevel {
+  block-size: var(--space-6);
+  min-inline-size: var(--space-8);
+  padding: 0 var(--space-1);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: 0.5rem;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.controls > .zoomLevel:hover {
+  background-color: var(--color-surface-hover);
+  color: var(--color-text);
+}
+
+.zoomLevel:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-accent);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* === PHONES =============================================================== */
+/* Matches NARROW in ExplorerShell.tsx: the sheet's peek covers the bottom. */
+
+@media (max-width: 719px) {
+  .tree {
+    margin-block-end: calc(var(--sheet-peek) - var(--space-2));
+  }
+
+  /* The tree runs to the screen's sides: the zoom keeps clear of a rounded
+     corner or notch. */
+  .controls {
+    right: max(var(--space-3), env(safe-area-inset-right, 0px));
+  }
+}
+
+/* === MOTION =============================================================== */
+
+/* Off screen at a level change (the scene marks them): resize at once, so
+   only the cards in view pay for the animation. */
+.node[data-snap],
+.node[data-snap] :is(.card, .first, .name, .row, .photoSlot) {
+  transition: none;
+}
+
+/* Levels switch at once. */
+@media (prefers-reduced-motion: reduce) {
+  .node,
+  .card,
+  .first,
+  .name,
+  .row,
+  .photoSlot {
+    transition: none;
+  }
+}
