@@ -61,7 +61,7 @@ Ask me before merging, because main goes live.
 You don't need to upload the guides: every session reads the repository.
 
 Projects are in beta and may not be on your account yet. If you don't see them,
-join the waitlist from the Projects page.
+[join the waitlist](https://claude.com/form/projects).
 
 ### Give Claude your browser (You)
 
