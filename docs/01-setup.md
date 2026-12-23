@@ -39,8 +39,8 @@ Tell your agent what you decided. It goes in `research/STATUS.md`.
 
 ## 3. Connect your agent (You)
 
-**Recommended: a Claude project.** Research takes many sessions, and a project
-keeps its memory, files and instructions between them.
+Use a Claude project. Research takes many sessions, and a project keeps its
+memory, files and instructions between them.
 
 1. At [claude.ai/code](https://claude.ai/code), open **Projects** and create
    one. Connect GitHub when asked, and add your new repository.
@@ -60,16 +60,28 @@ Ask me before merging, because main goes live.
 
 You don't need to upload the guides: every session reads the repository.
 
-Projects are in beta and may not be on your account yet. **Claude Code** on its
-own works too, on the web, in the desktop app or in a terminal: open the
-repository and start. Other coding agents can also follow `AGENTS.md`.
+Projects are in beta and may not be on your account yet. If you don't see them,
+join the waitlist from the Projects page.
 
-Two optional extras help a lot with research:
+### Give Claude your browser (You)
 
-- **Claude in Chrome**, so the agent can use archives that block automated
-  downloads, with you signed in and ticking any CAPTCHA.
-- **Network access.** A cloud session reaches only an approved list of sites.
-  When an archive is refused, add its domain to the environment's allowed list.
+Many archives block bots, so Claude can't open them from the cloud. It can use
+them through your own Chrome:
+
+1. Install the **Claude in Chrome** extension and sign in with the same Claude
+   account.
+2. Open the accounts yourself, and stay signed in to them in Chrome. Start with
+   [FamilySearch](https://www.familysearch.org) (free),
+   [Geni](https://www.geni.com) and [MyHeritage](https://www.myheritage.com).
+   Add others when a search needs them.
+3. Keep Chrome open while Claude researches. When a site shows a CAPTCHA or asks
+   for a password, Claude stops and you do that part.
+
+Claude never opens accounts, types passwords or pays. Some sites limit fast
+searching even for people, so let it go slowly.
+
+Some sites work from the cloud once they are allowed. When Claude says a site
+was refused by the network settings, approve adding it to the environment.
 
 ## 4. Turn on publishing (You)
 
