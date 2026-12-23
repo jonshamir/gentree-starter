@@ -67,3 +67,11 @@ You need [Node.js](https://nodejs.org) 24 or newer. Run `npm install` once.
 | `npm run typecheck`     | Checks the types                                          |
 | `npm run lint`          | Looks for likely bugs                                     |
 | `npm run format`        | Tidies the formatting                                     |
+
+## License
+
+The code, the guides and the demo family are under the [MIT license](LICENSE).
+The fonts have their own, the
+[SIL Open Font License](client/public/fonts/LICENSES.md). The family data,
+photos and scans you add to your copy are yours, and the MIT license doesn't
+cover them. Say so in your copy if it is public.
