@@ -11,6 +11,8 @@ for every fact, and publishes the site.
   that worked on a real family tree, mostly Jewish families from Poland,
   Lithuania, Iran, Yemen, Egypt and Ottoman and Mandatory Palestine.
 
+**[See the example site](https://jonshamir.github.io/gentree-starter/)**
+
 The family in the repository now, the Karmis of Haifa, is **fictional**. It is
 there so you can see what a full tree looks like. One command replaces it with
 yours.
