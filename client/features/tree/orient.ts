@@ -73,3 +73,17 @@ export function ancestorSide(
   if (Math.abs(dx) > Math.abs(dy)) return dx < 0 ? "left" : "right";
   return dy < 0 ? "top" : "bottom";
 }
+
+/** The screen side of a card that faces its children, one generation down. */
+export function childrenSide(
+  o: Orientation,
+  locale: Locale,
+): "left" | "right" | "top" | "bottom" {
+  const opposite = {
+    left: "right",
+    right: "left",
+    top: "bottom",
+    bottom: "top",
+  } as const;
+  return opposite[ancestorSide(o, locale)];
+}

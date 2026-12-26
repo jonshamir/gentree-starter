@@ -25,8 +25,8 @@ export type Orientation = "up" | "down" | "left" | "right";
 /** What the tree showed before a new focus: where it was, and what was open. */
 export type FocusView = {
   focusId: Id | null;
-  open: Id[];
-  openMarriages: Id[];
+  toggledUnions: Id[];
+  toggledMarriages: Id[];
   toggledAncestors: Id[];
 };
 /** How many views back can go. */
@@ -42,8 +42,11 @@ export type ExplorerState = {
   focusId: Id | null; // null = meta.root_person
   selection: { mode: "path" | "manual"; ids: Id[] };
   timeWindow: [number, number] | null; // years; null = all
-  open: Id[]; // unions whose hidden children the tree shows
-  openMarriages: Id[]; // people whose other marriages the tree shows
+  /** Unions whose children are the other way from the default: shown for the
+      focus's own unions, hidden for the rest (see intents.ts). */
+  toggledUnions: Id[];
+  /** The same for people whose other marriages the tree shows or hides. */
+  toggledMarriages: Id[];
   /** People whose ancestors are the other way from the default (see layout.ts). */
   toggledAncestors: Id[];
   /** The views before each new focus, oldest first; back pops the last. */
@@ -65,10 +68,14 @@ export type ExplorerState = {
   toggleMarriages(id: Id): void;
   toggleAncestors(id: Id): void;
   /**
-   * Sets which unions, marriages and ancestors the tree opens, keeping the
+   * Sets which unions, marriages and ancestors are toggled, keeping the
    * focus. Without `toggledAncestors`, those stay as they are.
    */
-  showBranches(open: Id[], openMarriages: Id[], toggledAncestors?: Id[]): void;
+  showBranches(
+    toggledUnions: Id[],
+    toggledMarriages: Id[],
+    toggledAncestors?: Id[],
+  ): void;
   togglePanel(name: "timeline" | "map"): void;
   setPanel(name: "timeline" | "map", open: boolean): void;
   setPanelWidth(width: number): void;
@@ -93,8 +100,8 @@ export const useExplorer = create<ExplorerState>()(
       focusId: null,
       selection: { mode: "path", ids: [] },
       timeWindow: null,
-      open: [],
-      openMarriages: [],
+      toggledUnions: [],
+      toggledMarriages: [],
       toggledAncestors: [],
       focusHistory: [],
       hover: { event: null, places: [], from: null },
@@ -127,15 +134,15 @@ export const useExplorer = create<ExplorerState>()(
             ? {}
             : {
                 focusId,
-                open: [],
-                openMarriages: [],
+                toggledUnions: [],
+                toggledMarriages: [],
                 toggledAncestors: [],
                 focusHistory: [
                   ...s.focusHistory,
                   {
                     focusId: s.focusId,
-                    open: s.open,
-                    openMarriages: s.openMarriages,
+                    toggledUnions: s.toggledUnions,
+                    toggledMarriages: s.toggledMarriages,
                     toggledAncestors: s.toggledAncestors,
                   },
                 ].slice(-HISTORY),
@@ -147,16 +154,17 @@ export const useExplorer = create<ExplorerState>()(
           if (!last) return {};
           return { ...last, focusHistory: s.focusHistory.slice(0, -1) };
         }),
-      toggleUnion: (id) => set((s) => ({ open: toggle(s.open, id) })),
+      toggleUnion: (id) =>
+        set((s) => ({ toggledUnions: toggle(s.toggledUnions, id) })),
       toggleMarriages: (id) =>
-        set((s) => ({ openMarriages: toggle(s.openMarriages, id) })),
+        set((s) => ({ toggledMarriages: toggle(s.toggledMarriages, id) })),
       toggleAncestors: (id) =>
         set((s) => ({ toggledAncestors: toggle(s.toggledAncestors, id) })),
-      showBranches: (open, openMarriages, toggledAncestors) =>
+      showBranches: (toggledUnions, toggledMarriages, toggledAncestors) =>
         set(
           toggledAncestors
-            ? { open, openMarriages, toggledAncestors }
-            : { open, openMarriages },
+            ? { toggledUnions, toggledMarriages, toggledAncestors }
+            : { toggledUnions, toggledMarriages },
         ),
       togglePanel: (name) =>
         set((s) => ({ panels: { ...s.panels, [name]: !s.panels[name] } })),

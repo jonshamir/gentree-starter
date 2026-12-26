@@ -521,38 +521,40 @@
   border-color: var(--color-accent);
 }
 
-/* === ANCESTORS ============================================================ */
+/* === ANCESTORS AND HIDDEN CHILDREN ======================================== */
 
-/* A card's ancestors toggle: a marriage badge, straddling the middle of the
-   edge that faces the card's parents. Closed, it always shows; open, only on
-   the card under the pointer, the selected card or the keyboard's. */
-.ancestors {
+/* A marriage badge straddling the middle of a card's edge: the ancestors
+   toggle on the edge that faces the parents, and on the opposite one the
+   children no drawn marriage has a badge for. */
+.edgeBadge {
   position: absolute;
   inline-size: var(--badge);
   block-size: var(--badge);
   translate: -50% -50%;
 }
 
-.ancestors[data-side="top"] {
+.edgeBadge[data-side="top"] {
   left: 50%;
   top: 0;
 }
 
-.ancestors[data-side="bottom"] {
+.edgeBadge[data-side="bottom"] {
   left: 50%;
   top: 100%;
 }
 
-.ancestors[data-side="left"] {
+.edgeBadge[data-side="left"] {
   left: 0;
   top: 50%;
 }
 
-.ancestors[data-side="right"] {
+.edgeBadge[data-side="right"] {
   left: 100%;
   top: 50%;
 }
 
+/* Closed, the ancestors toggle always shows; open, only on the card under the
+   pointer, the selected card or the keyboard's. */
 .ancestors[aria-expanded="true"] {
   visibility: hidden;
 }

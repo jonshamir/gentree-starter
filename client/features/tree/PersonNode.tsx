@@ -46,6 +46,13 @@ type PersonNodeProps = {
   /** The card's edge that faces its parents. */
   ancestorsSide: "left" | "right" | "top" | "bottom";
   ancestorsLabel: string;
+  /** Children with no badge of their own to open them; 0 hides the toggle. */
+  hiddenKids: number;
+  /** Whether they open here; else the tree re-centres on the person. */
+  kidsOpenHere: boolean;
+  /** The card's edge that faces their children. */
+  kidsSide: "left" | "right" | "top" | "bottom";
+  kidsLabel: string;
   recenter: boolean;
   recenterLabel: string;
   register: RegisterNode;
@@ -53,6 +60,7 @@ type PersonNodeProps = {
   onReroot(id: Id): void;
   onToggleMarriages(key: string, id: Id): void;
   onToggleAncestors(key: string, id: Id): void;
+  onShowKids(key: string, id: Id): void;
   /** The mouse entered this card (its id) or left it (null). */
   onHover(id: Id | null): void;
 };
@@ -89,6 +97,10 @@ export const PersonNode = memo(function PersonNode({
   ancestorsOpen,
   ancestorsSide,
   ancestorsLabel,
+  hiddenKids,
+  kidsOpenHere,
+  kidsSide,
+  kidsLabel,
   recenter,
   recenterLabel,
   register,
@@ -96,6 +108,7 @@ export const PersonNode = memo(function PersonNode({
   onReroot,
   onToggleMarriages,
   onToggleAncestors,
+  onShowKids,
   onHover,
 }: PersonNodeProps) {
   const ref = useCallback(
@@ -247,7 +260,7 @@ export const PersonNode = memo(function PersonNode({
       {ancestors > 0 ? (
         <button
           type="button"
-          className={cx(styles.badge, styles.ancestors)}
+          className={cx(styles.badge, styles.edgeBadge, styles.ancestors)}
           tabIndex={tabIndex}
           data-side={ancestorsSide}
           aria-expanded={ancestorsOpen}
@@ -258,6 +271,21 @@ export const PersonNode = memo(function PersonNode({
           <span className={styles.badgeText}>
             {ancestorsOpen ? "−" : `+${ancestors}`}
           </span>
+        </button>
+      ) : null}
+
+      {hiddenKids > 0 ? (
+        <button
+          type="button"
+          className={cx(styles.badge, styles.edgeBadge)}
+          tabIndex={tabIndex}
+          data-side={kidsSide}
+          aria-expanded={kidsOpenHere ? false : undefined}
+          aria-label={kidsLabel}
+          title={kidsLabel}
+          onClick={() => onShowKids(nodeKey, id)}
+        >
+          <span className={styles.badgeText}>{`+${hiddenKids}`}</span>
         </button>
       ) : null}
 

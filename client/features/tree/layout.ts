@@ -65,6 +65,8 @@ export type PersonItem = {
   dir: 1 | -1; // the card's free side on the cross axis, where its other marriages open
   ancestors: number; // direct ancestors behind the card's ancestors toggle (0 = no toggle)
   ancestorsOpen: boolean;
+  /** Children of this person's marriages that aren't drawn anywhere. */
+  hiddenKids: number;
 };
 export type UnionItem = {
   kind: "union";
@@ -161,11 +163,30 @@ export function layoutTree(
   const extra = new Map<Id, number>();
   for (let i = 0; i < 24; i++) {
     const { items, demand } = layoutOnce(graph, intents, m, extra, true);
-    if (!demand.size) return items;
+    if (!demand.size) return countHiddenKids(graph, items);
     for (const [w, d] of demand) extra.set(w, (extra.get(w) ?? 0) + d);
   }
   // Out of tries: siblings that don't fit skip ahead to the next free spot.
-  return layoutOnce(graph, intents, m, extra, false).items;
+  return countHiddenKids(
+    graph,
+    layoutOnce(graph, intents, m, extra, false).items,
+  );
+}
+
+/**
+ * Notes on each real card how many children the person has in marriages that
+ * aren't drawn, so have no badge to open them.
+ */
+function countHiddenKids(graph: TreeGraph, items: LayoutItem[]): LayoutItem[] {
+  const drawn = new Set(
+    items.flatMap((it) => (it.kind === "union" ? [it.id] : [])),
+  );
+  for (const it of items)
+    if (it.kind === "person" && !it.ghost)
+      for (const uid of own(graph.unionsOf, it.id) ?? [])
+        if (!drawn.has(uid))
+          it.hiddenKids += own(graph.unions, uid)?.kids.length ?? 0;
+  return items;
 }
 
 function layoutOnce(
@@ -320,6 +341,7 @@ function layoutOnce(
       dir,
       ancestors: 0,
       ancestorsOpen: false,
+      hiddenKids: 0,
     };
   }
   function union(

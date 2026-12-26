@@ -41,6 +41,7 @@ const person = (id: string): LayoutItem => ({
   dir: 1,
   ancestors: 0,
   ancestorsOpen: false,
+  hiddenKids: 0,
 });
 
 describe("connectorsOf", () => {

@@ -263,6 +263,21 @@ The badges reset when the tree moves to a new centre, and the back button brings
 them back. A name clicked in the timeline opens whichever badges stand in its
 way.
 
+## Showing and hiding children
+
+The person at the tree's centre starts with every spouse and child shown, from
+all their marriages. The badge between two partners hides that marriage's
+children (`−`) and shows them again (`+2`).
+
+Anyone else whose children aren't drawn carries a badge with their number on the
+edge of the card that faces the children. Click it to open their spouses and
+children together. On a spouse with children from another marriage, it moves the
+tree's centre to them instead, because the tree can't draw a spouse's other
+marriages beside them.
+
+These badges reset when the tree moves to a new centre, and the back button
+brings them back.
+
 ## What's in the demo
 
 - **People.** Maya Karmi is the root. Her father's side comes from Bukovina (the

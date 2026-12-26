@@ -14,14 +14,17 @@ import { birthPlace, firstName } from "./cardText";
 import { pathConnectors, type Connector } from "./connectors";
 import { Edges } from "./Edges";
 import { lineageOf } from "./graph";
+import { intentsFrom, togglesFrom, withChildrenOf } from "./intents";
 import { keysInRect } from "./lasso";
 import {
   TREE_ORIENTATION,
   ancestorSide,
+  childrenSide,
   markerSide,
   metricsFor,
 } from "./orient";
 import { PersonNode } from "./PersonNode";
+import type { PersonItem } from "./layout";
 import { revealNearest } from "./reveal";
 import { useTreePhotos } from "./photoStore";
 import type { Box } from "./spatialNav";
@@ -35,6 +38,9 @@ import { useViewportGestures } from "./useViewportGestures";
 import { UNIT_SCALE } from "./camera";
 import { ZoomControls } from "./ZoomControls";
 import { PHOTO_LEVEL } from "./zoomLevels";
+
+/** Whether a card has closed marriages the tree can open beside it. */
+const marriagesOpenHere = (it: PersonItem) => it.more > 0 && !it.moreOpen;
 
 /**
  * The family tree: the layout drawn as cards on a pannable, zoomable canvas.
@@ -69,9 +75,6 @@ export function TreeView({
   const toggleAncestors = useExplorer((s) => s.toggleAncestors);
   const hoverEvent = useExplorer((s) => s.hover.event);
   const center = useExplorer((s) => s.center);
-  const open = useExplorer((s) => s.open);
-  const openMarriages = useExplorer((s) => s.openMarriages);
-  const toggledAncestors = useExplorer((s) => s.toggledAncestors);
   const showBranches = useExplorer((s) => s.showBranches);
   const t = STRINGS[locale];
   // The people in the event under the pointer in the timeline or the map.
@@ -89,6 +92,7 @@ export function TreeView({
     graph,
     focus,
     focusKey,
+    intents,
     byKey,
     targets,
     connectors,
@@ -278,12 +282,7 @@ export function TreeView({
     }
     const next = revealNearest(
       graph,
-      {
-        focus,
-        open: new Set(open),
-        openMarriages: new Set(openMarriages),
-        toggledAncestors: new Set(toggledAncestors),
-      },
+      intents,
       metricsFor(orientation),
       center.id,
     );
@@ -293,23 +292,9 @@ export function TreeView({
       return;
     }
     pendingCenter.current = next.id;
-    showBranches(
-      [...next.intents.open],
-      [...next.intents.openMarriages],
-      [...(next.intents.toggledAncestors ?? [])],
-    );
-  }, [
-    center,
-    byKey,
-    graph,
-    focus,
-    open,
-    openMarriages,
-    toggledAncestors,
-    orientation,
-    sceneRef,
-    showBranches,
-  ]);
+    const to = togglesFrom(graph, next.intents);
+    showBranches(to.toggledUnions, to.toggledMarriages, to.toggledAncestors);
+  }, [center, byKey, graph, intents, orientation, sceneRef, showBranches]);
   // Once the opened branches are drawn, centre on them.
   useEffect(() => {
     const id = pendingCenter.current;
@@ -338,6 +323,23 @@ export function TreeView({
       toggleAncestors(id);
     },
     [toggleAncestors],
+  );
+  // Children no drawn marriage has a badge for. A person whose marriages open
+  // here opens them all; for a spouse, whose other marriages can't be drawn
+  // beside them, the tree re-centres on them, which shows the children.
+  const onShowKids = useCallback(
+    (key: string, id: Id) => {
+      const it = liveRef.current?.byKey.get(key);
+      if (it?.kind !== "person" || !marriagesOpenHere(it)) {
+        onReroot(id);
+        return;
+      }
+      anchorRef.current = key;
+      const now = intentsFrom(graph, focus, useExplorer.getState());
+      const to = togglesFrom(graph, withChildrenOf(graph, now, id));
+      showBranches(to.toggledUnions, to.toggledMarriages, to.toggledAncestors);
+    },
+    [graph, focus, liveRef, onReroot, showBranches],
   );
   const zoom = (factor: number) => {
     const { w, h } = viewportRef.current;
@@ -452,6 +454,12 @@ export function TreeView({
                 ancestorsLabel={
                   it.ancestorsOpen ? t.hideAncestors : t.showAncestors
                 }
+                hiddenKids={it.hiddenKids}
+                kidsOpenHere={marriagesOpenHere(it)}
+                kidsSide={childrenSide(orientation, locale)}
+                kidsLabel={(marriagesOpenHere(it)
+                  ? t.showChildren
+                  : t.recenterChildren)(it.hiddenKids)}
                 recenter={
                   !it.ghost &&
                   it.id !== focus &&
@@ -464,6 +472,7 @@ export function TreeView({
                 onReroot={onReroot}
                 onToggleMarriages={onToggleMarriages}
                 onToggleAncestors={onToggleAncestors}
+                onShowKids={onShowKids}
                 onHover={onHover}
               />
             );

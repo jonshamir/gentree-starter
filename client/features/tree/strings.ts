@@ -6,6 +6,10 @@ export const STRINGS = {
     showChildren: (n: number) =>
       n === 1 ? "הצגת עוד ילד אחד" : `הצגת עוד ${n} ילדים`,
     hideChildren: "הסתרת הילדים",
+    recenterChildren: (n: number) =>
+      n === 1
+        ? "מרכוז העץ כאן להצגת עוד ילד אחד"
+        : `מרכוז העץ כאן להצגת עוד ${n} ילדים`,
     otherMarriages: "נישואים",
     recenter: "מרכוז העץ כאן",
     showAncestors: "הצגת דורות קודמים",
@@ -21,6 +25,10 @@ export const STRINGS = {
     showChildren: (n: number) =>
       n === 1 ? "Show 1 more child" : `Show ${n} more children`,
     hideChildren: "Hide children",
+    recenterChildren: (n: number) =>
+      n === 1
+        ? "Re-centre the tree here to show 1 more child"
+        : `Re-centre the tree here to show ${n} more children`,
     otherMarriages: "Marriages",
     recenter: "Re-centre the tree here",
     showAncestors: "Show ancestors",

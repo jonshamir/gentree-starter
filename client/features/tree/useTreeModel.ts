@@ -4,6 +4,7 @@ import type { FamilyIndexes } from "@shared/family/indexes";
 import type { FamilyData } from "@shared/family/types";
 import { connectorsOf } from "./connectors";
 import { buildTreeGraph } from "./graph";
+import { intentsFrom } from "./intents";
 import { countPeople, layoutTree, type LayoutItem } from "./layout";
 import { TREE_ORIENTATION, metricsFor, toScreen } from "./orient";
 import type { SceneTarget } from "./scene";
@@ -18,8 +19,8 @@ export function useTreeModel(data: FamilyData, indexes: FamilyIndexes) {
   const orientation = TREE_ORIENTATION;
   const focusId = useExplorer((s) => s.focusId);
   const selection = useExplorer((s) => s.selection);
-  const open = useExplorer((s) => s.open);
-  const openMarriages = useExplorer((s) => s.openMarriages);
+  const toggledUnions = useExplorer((s) => s.toggledUnions);
+  const toggledMarriages = useExplorer((s) => s.toggledMarriages);
   const toggledAncestors = useExplorer((s) => s.toggledAncestors);
 
   const graph = useMemo(() => buildTreeGraph(data, indexes), [data, indexes]);
@@ -29,19 +30,18 @@ export function useTreeModel(data: FamilyData, indexes: FamilyIndexes) {
       ? focusId
       : graph.root;
   const focusKey = `p:${focus}`;
-  const items = useMemo(
+  const intents = useMemo(
     () =>
-      layoutTree(
-        graph,
-        {
-          focus,
-          open: new Set(open),
-          openMarriages: new Set(openMarriages),
-          toggledAncestors: new Set(toggledAncestors),
-        },
-        metricsFor(orientation),
-      ),
-    [graph, focus, open, openMarriages, toggledAncestors, orientation],
+      intentsFrom(graph, focus, {
+        toggledUnions,
+        toggledMarriages,
+        toggledAncestors,
+      }),
+    [graph, focus, toggledUnions, toggledMarriages, toggledAncestors],
+  );
+  const items = useMemo(
+    () => layoutTree(graph, intents, metricsFor(orientation)),
+    [graph, intents, orientation],
   );
   const byKey = useMemo(
     () => new Map<string, LayoutItem>(items.map((it) => [it.key, it])),
@@ -66,6 +66,7 @@ export function useTreeModel(data: FamilyData, indexes: FamilyIndexes) {
     graph,
     focus,
     focusKey,
+    intents,
     byKey,
     targets,
     connectors,

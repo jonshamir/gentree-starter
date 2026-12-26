@@ -116,17 +116,17 @@ describe("explorer store", () => {
     const { toggleUnion } = useExplorer.getState();
     toggleUnion("f1");
     toggleUnion("f2");
-    expect(useExplorer.getState().open).toEqual(["f1", "f2"]);
+    expect(useExplorer.getState().toggledUnions).toEqual(["f1", "f2"]);
     toggleUnion("f1");
-    expect(useExplorer.getState().open).toEqual(["f2"]);
+    expect(useExplorer.getState().toggledUnions).toEqual(["f2"]);
   });
 
   it("toggleMarriages adds and removes an id", () => {
     const { toggleMarriages } = useExplorer.getState();
     toggleMarriages("dad");
-    expect(useExplorer.getState().openMarriages).toEqual(["dad"]);
+    expect(useExplorer.getState().toggledMarriages).toEqual(["dad"]);
     toggleMarriages("dad");
-    expect(useExplorer.getState().openMarriages).toEqual([]);
+    expect(useExplorer.getState().toggledMarriages).toEqual([]);
   });
 
   it("toggleAncestors adds and removes an id", () => {
@@ -163,8 +163,8 @@ describe("explorer store", () => {
     setFocus("mum");
     const s = useExplorer.getState();
     expect(s.focusId).toBe("mum");
-    expect(s.open).toEqual([]);
-    expect(s.openMarriages).toEqual([]);
+    expect(s.toggledUnions).toEqual([]);
+    expect(s.toggledMarriages).toEqual([]);
   });
 
   it("back returns to the view before each new focus", () => {
@@ -178,7 +178,7 @@ describe("explorer store", () => {
     back();
     const s = useExplorer.getState();
     expect(s.focusId).toBe(null);
-    expect(s.open).toEqual(["f1"]);
+    expect(s.toggledUnions).toEqual(["f1"]);
     expect(s.focusHistory).toEqual([]);
     back(); // nothing left: no change
     expect(useExplorer.getState().focusId).toBe(null);
@@ -260,7 +260,7 @@ describe("explorer store", () => {
     showBranches(["u1", "u2"], ["mum"]);
     const s = useExplorer.getState();
     expect(s.focusId).toBe("dad");
-    expect(s.open).toEqual(["u1", "u2"]);
-    expect(s.openMarriages).toEqual(["mum"]);
+    expect(s.toggledUnions).toEqual(["u1", "u2"]);
+    expect(s.toggledMarriages).toEqual(["mum"]);
   });
 });
