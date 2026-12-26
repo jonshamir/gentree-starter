@@ -107,6 +107,9 @@ export function useViewportGestures(
 
     const down = (e: PointerEvent) => {
       if (e.pointerType === "mouse" && e.button !== 0) return;
+      // The first finger down means no other is: any still listed was lifted
+      // without a word (its card left the page), and would make this a pinch.
+      if (e.isPrimary) for (const id of [...pointers.keys()]) drop(id);
       if (rect) return; // a second finger during a lasso
       const p = local(e);
       strayClick = false;
@@ -138,6 +141,11 @@ export function useViewportGestures(
     const release = (id: number, finish: boolean) => {
       if (!pointers.delete(id)) return;
       if (pointers.size < 2) pinch = null;
+      if (pointers.size === 1) {
+        // The finger left after a pinch pans on, from where it is now.
+        const [p] = pointers.values();
+        tracker.down(p!, TOUCH_SLOP);
+      }
       if (pointers.size > 0) return;
       const { dragged } = tracker.up();
       // A dropped drag sends no click, so none is left to swallow: without
@@ -162,6 +170,12 @@ export function useViewportGestures(
     const cancel = (e: PointerEvent) => {
       if (shiftCard?.id === e.pointerId) shiftCard = null;
       drop(e.pointerId);
+    };
+    // A finger starts out captured by the card under it. The canvas taking it
+    // over makes the card lose it, and that event bubbles here mid-pan: only
+    // the canvas's own loss ends the gesture.
+    const lostCapture = (e: PointerEvent) => {
+      if (e.target === el) cancel(e);
     };
     const move = (e: PointerEvent) => {
       if (!pointers.has(e.pointerId)) return;
@@ -188,7 +202,6 @@ export function useViewportGestures(
         pinch = next;
         return;
       }
-      if (pinched) return; // the finger left after a pinch does not pan
       const d = tracker.move(p);
       if (!d) return;
       // Captured only once it is a drag: a capture from the start would send
@@ -230,7 +243,7 @@ export function useViewportGestures(
     el.addEventListener("pointermove", move);
     el.addEventListener("pointerup", up);
     el.addEventListener("pointercancel", cancel);
-    el.addEventListener("lostpointercapture", cancel);
+    el.addEventListener("lostpointercapture", lostCapture);
     el.addEventListener("wheel", wheel, { passive: false });
     el.addEventListener("gesturestart", gestureStart, { passive: false });
     el.addEventListener("gesturechange", gestureChange, { passive: false });
@@ -240,7 +253,7 @@ export function useViewportGestures(
       el.removeEventListener("pointermove", move);
       el.removeEventListener("pointerup", up);
       el.removeEventListener("pointercancel", cancel);
-      el.removeEventListener("lostpointercapture", cancel);
+      el.removeEventListener("lostpointercapture", lostCapture);
       el.removeEventListener("wheel", wheel);
       el.removeEventListener("gesturestart", gestureStart);
       el.removeEventListener("gesturechange", gestureChange);
